@@ -1,0 +1,32 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
+}
+
+allprojects {
+    group = "com.my.streaming"
+    version = "1.0-SNAPSHOT"
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: "java"
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+
+    dependencies {
+        // Flink 核心依赖通常设为 compileOnly，因为集群环境会提供
+        compileOnly "org.apache.flink:flink-streaming-java:1.18.0"
+        compileOnly "org.apache.flink:flink-clients:1.18.0"
+    }
+}

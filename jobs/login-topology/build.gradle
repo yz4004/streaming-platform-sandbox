@@ -1,0 +1,7 @@
+description = "login-topology"
+
+dependencies {
+    implementation project(':common')
+    // 这里添加该 Job 特有的依赖，比如 kafka 连接器
+    implementation "org.apache.flink:flink-connector-kafka:3.0.1-1.18"
+}
