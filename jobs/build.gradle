@@ -1,13 +1,14 @@
-plugins {
-    id 'java'
+plugins { id 'java' }
+
+ext {
+    flinkVersion = "1.18.0"
+    flinkKafkaConnectorVersion = "3.0.1-1.18" // 需要对齐
 }
 
 allprojects {
     group = "com.my.streaming"
     version = "1.0-SNAPSHOT"
-    repositories {
-        mavenCentral()
-    }
+    repositories { mavenCentral() }
 }
 
 subprojects {
@@ -19,13 +20,9 @@ subprojects {
         }
     }
 
-    tasks.withType(Test).configureEach {
-        useJUnitPlatform()
-    }
-
     dependencies {
-        // Flink 核心依赖通常设为 compileOnly，因为集群环境会提供
-        compileOnly "org.apache.flink:flink-streaming-java:1.18.0"
-        compileOnly "org.apache.flink:flink-clients:1.18.0"
+        implementation("org.apache.flink:flink-streaming-java:${flinkVersion}")
+        implementation("org.apache.flink:flink-clients:${flinkVersion}")
+        implementation("org.apache.flink:flink-connector-kafka:${flinkKafkaConnectorVersion}")
     }
 }

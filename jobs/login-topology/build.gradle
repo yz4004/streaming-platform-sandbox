@@ -1,7 +1,18 @@
+plugins {
+    id 'application'
+}
+
 description = "login-topology"
+
+tasks.register("runWordCount", JavaExec) {
+    group = "application"
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = "com.my.streaming.logintopology.WordCountJob"
+}
 
 dependencies {
     implementation project(':common')
-    // 这里添加该 Job 特有的依赖，比如 kafka 连接器
-    implementation "org.apache.flink:flink-connector-kafka:3.0.1-1.18"
+    implementation "org.apache.flink:flink-streaming-java"
+    implementation "org.apache.flink:flink-clients"
+    implementation "org.apache.flink:flink-connector-kafka"
 }

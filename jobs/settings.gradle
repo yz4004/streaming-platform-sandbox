@@ -4,3 +4,5 @@ include("common")
 include("login-topology")
 
 
+// Each project has one settings.gradle file,
+// responsible for declaring and including its submodules.
