@@ -1,7 +1,8 @@
+version: "3"
+
 services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.1
-    container_name: zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
@@ -10,63 +11,52 @@ services:
 
   kafka:
     image: confluentinc/cp-kafka:7.6.1
-    container_name: kafka
     depends_on:
       - zookeeper
     ports:
-      # 给宿主机（Windows）访问 Kafka 用
       - "29092:29092"
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-
-      # 关键：容器内监听 9092；宿主机端口走 29092
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
-
-      # 关键：对容器内客户端宣告 kafka:9092；对宿主机宣告 localhost:29092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
-
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-
-      # 单节点必备
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-
-      # 可选：减少某些场景下的“还没起来就被依赖方访问”的抖动
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-
-  kafka-ui:
-    image: provectuslabs/kafka-ui:v0.7.2
-    container_name: kafka-ui
-    depends_on:
-      - kafka
-    ports:
-      - "8081:8080"
-    environment:
-      KAFKA_CLUSTERS_0_NAME: local
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
-      # 可选：开启动态配置（你想在 UI 里加集群也行）
-      DYNAMIC_CONFIG_ENABLED: "true"
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx256m"
 
   flink-jobmanager:
     image: flink:1.20.1-scala_2.12
-    container_name: flink-jobmanager
     command: jobmanager
     ports:
-      # Flink Web UI
       - "8082:8081"
     environment:
-      JOB_MANAGER_RPC_ADDRESS: flink-jobmanager
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.heap.size: 256m
+        taskmanager.memory.process.size: 512m
+        taskmanager.numberOfTaskSlots: 2
 
-  flink-taskmanager:
-    image: flink:1.20.1-scala_2.12
-    container_name: flink-taskmanager
-    command: taskmanager
-    depends_on:
-      - flink-jobmanager
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.3.0
+    container_name: elasticsearch
     environment:
-      JOB_MANAGER_RPC_ADDRESS: flink-jobmanager
-      TASK_MANAGER_NUMBER_OF_TASK_SLOTS: 4
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
 
-# for startup, run the cmd below in the same directory
-# docker compose up -d
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.3.0
+    depends_on:
+      - elasticsearch
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - NODE_OPTIONS=--max-old-space-size=1024
