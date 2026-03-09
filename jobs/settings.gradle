@@ -2,6 +2,7 @@ rootProject.name = "flink-jobs"
 
 include("common")
 include("login-topology")
+include("log-analysis-topology")
 
 
 // Each project has one settings.gradle file,
